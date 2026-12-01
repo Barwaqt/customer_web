@@ -1,7 +1,6 @@
 'use client';
 import Link from 'next/link';
 import {createContext,useContext,useEffect,useRef,useState} from 'react';
-import {useRouter} from 'next/navigation';
 import {BrandLogo} from './brand';
 import {authRequest,AuthError,type AccountUser} from './auth-client';
 import SocialAuth from './social-auth';
@@ -13,7 +12,7 @@ const blank:CustomerDetails={first:'',last:'',phone:'',birthday:'',gender:'',nat
 function details(user:AccountUser):CustomerDetails {const p=user.profile||{};return {first:user.firstName,last:user.lastName,phone:user.phone||'',birthday:String(p.birthday||''),gender:String(p.gender||''),nationality:String(p.nationality||''),tourist:p.tourist===true?'Yes':p.tourist===false?'No':''};}
 const AuthContext=createContext<{open:()=>void;signedIn:boolean;identity:string;profile:CustomerDetails;saveProfile:(v:CustomerDetails)=>Promise<void>;signOut:()=>void}>({open:()=>{},signedIn:false,identity:'',profile:blank,saveProfile:async()=>{},signOut:()=>{}});
 export const useAccount=()=>useContext(AuthContext);
-export function AuthButton(){const account=useAccount();const router=useRouter();return <button className={s.trigger} onClick={()=>account.signedIn?router.push('/profile'):account.open()} aria-label={account.signedIn?'My account':'Log in'}>♙ <span>{account.signedIn?'My account':'Log in'}</span></button>}
+export function AuthButton(){const account=useAccount();const first=account.profile.first.trim();const initials=((first[0]||'')+(account.profile.last.trim()[0]||'')).toUpperCase();if(account.signedIn)return <Link href="/profile" className={s.accountTrigger} aria-label={`Hello ${first||'there'}, my account`}><span className={s.avatar} aria-hidden="true">{initials||'B'}</span><span className={s.accountText}><small>{first?`Hello, ${first}`:'Hello'}</small><b>My Account</b></span></Link>;return <button type="button" className={s.accountTrigger} onClick={account.open} aria-label="Account, log in"><span className={`${s.avatar} ${s.avatarGuest}`} aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span><span className={s.accountText}><small>Hello</small><b>Log in</b></span></button>}
 export default function AuthProvider({children}:{children:React.ReactNode}){
  const [smsChallenge,setSmsChallenge]=useState('');
  type SmsChallenge={challengeId:string;phone:string;message:string};
