@@ -50,6 +50,8 @@ const POPULAR_CITIES = ['Islamabad', 'Rawalpindi', 'Lahore', 'Karachi', 'Peshawa
 export default function DeliveryLocation() {
   const dialog = useRef<HTMLDialogElement>(null);
   const location = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const debounce = useRef<number | undefined>(undefined);
+  const searchRequest = useRef(0);
   const [search, setSearch] = useState('');
   const [results, setResults] = useState<{ name: string; label: string; city: string; zone: string; lat: number; lng: number }[]>([]);
   const [locating, setLocating] = useState(false);
@@ -113,24 +115,51 @@ export default function DeliveryLocation() {
     );
   }
 
-  async function handleSearch(e: React.FormEvent) {
-    e.preventDefault();
-    if (search.trim().length < 2) return;
+  async function runSearch(term: string) {
+    const query = term.trim();
+    if (query.length < 2) {
+      setResults([]);
+      return;
+    }
+    const requestId = ++searchRequest.current;
     setBusy(true);
     setMessage('');
     try {
-      const res = await fetch(`/api/location-search?q=${encodeURIComponent(search.trim())}`);
+      const res = await fetch(`/api/location-search?q=${encodeURIComponent(query)}`);
       const json = await res.json();
-      if (json.results && json.results.length > 0) {
-        setResults(json.results);
-      } else {
+      if (requestId !== searchRequest.current) return;
+      setResults(json.results || []);
+      if (!json.results?.length) {
         setMessage('No areas found. Try a different city or sector name.');
       }
     } catch {
-      setMessage('Search unavailable. Choose a city below.');
+      if (requestId === searchRequest.current) {
+        setMessage('Search unavailable. Choose a city below.');
+      }
     } finally {
-      setBusy(false);
+      if (requestId === searchRequest.current) setBusy(false);
     }
+  }
+
+  // Live suggestions while typing, debounced so each keystroke does not hit the API.
+  function updateSearch(value: string) {
+    setSearch(value);
+    setMessage('');
+    window.clearTimeout(debounce.current);
+    if (value.trim().length < 2) {
+      searchRequest.current += 1;
+      setResults([]);
+      setBusy(false);
+      return;
+    }
+    setBusy(true);
+    debounce.current = window.setTimeout(() => void runSearch(value), 250);
+  }
+
+  function handleSearch(e: React.FormEvent) {
+    e.preventDefault();
+    window.clearTimeout(debounce.current);
+    void runSearch(search);
   }
 
   const displayText = location?.area && location?.city
@@ -201,7 +230,11 @@ export default function DeliveryLocation() {
             }}
             placeholder="Search sector, area, or landmark…"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => updateSearch(e.target.value)}
+            autoComplete="off"
+            role="combobox"
+            aria-expanded={results.length > 0}
+            aria-controls="location-suggestions"
           />
           <button
             type="submit"
@@ -222,12 +255,17 @@ export default function DeliveryLocation() {
         </form>
 
         {/* Search Results */}
+        {busy && search.trim().length >= 2 && (
+          <p style={{ fontSize: 12, color: '#64748b', margin: '0 0 10px' }}>Searching locations…</p>
+        )}
         {results.length > 0 && (
-          <div style={{ display: 'grid', gap: 6, marginBottom: 16, maxHeight: 180, overflowY: 'auto' }}>
+          <div id="location-suggestions" role="listbox" aria-label="Location suggestions" style={{ display: 'grid', gap: 6, marginBottom: 16, maxHeight: 180, overflowY: 'auto' }}>
             {results.map((r, i) => (
               <button
                 key={i}
                 type="button"
+                role="option"
+                aria-selected={false}
                 onClick={() =>
                   saveAndClose({
                     city: r.city,
