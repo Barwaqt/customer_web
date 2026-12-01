@@ -3,7 +3,6 @@ import {useCatalog,adapt} from './catalog-context';
 import {useApi,type Product} from './commerce-client';
 import CategoryListing from './category-listing';
 import ProductDetails from './product-details';
-import {ShopHeader,ShopFooter} from './shop-shell';
 import {BrandLoader} from './brand-loader';
 import {ErrorState} from './error-state';
 import {Notfound} from './notfound';

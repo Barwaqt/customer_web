@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ShopHeader, ShopFooter } from './shop-shell';
+import { ShopHeader } from './shop-shell';
+import { SiteFooter } from './home-sections';
 import s from './notfound.module.css';
 
 export interface NotFoundProps {
@@ -191,7 +192,7 @@ export function Notfound({
         </Link>
       </div>
       </div>
-      <ShopFooter />
+      <SiteFooter />
     </>
   );
 }

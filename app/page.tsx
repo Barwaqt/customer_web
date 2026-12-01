@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { HomeSections, HomeFooter } from "./components/home-sections";
+import { HomeSections, SiteFooter } from "./components/home-sections";
 import Link from "next/link";
 import CategoryNavigation from "./components/category-navigation";
 import { BrandLogo } from "./components/brand";
@@ -83,7 +83,7 @@ function Storefront({ initialQuery, initialBrand }: { initialQuery: string; init
     <CategoryNavigation/>
     <main id="main" className={s.main}>
 {query||brand?<section className={s.section} id="products"><div className={s.sectionHeading}><h1>{query?<>Results for “{query}”</>:<>{brandName} products</>} <small>({shown.length})</small></h1><button type="button" onClick={returnHome}>← Back to homepage</button></div>{shown.length?<div className={s.results}>{shown.map(card)}</div>:<div className={s.empty}><h2>No products found</h2><p>Try another product, brand or category.</p></div>}</section>:<>{homeLoading?<BrandLoader label="Loading your storefront…"/>:blockingError?<ErrorState message={blockingError} onRetry={()=>{data.reload();homepage.reload();}}/>:<HomeSections card={card}/>}</>}
-    </main><HomeFooter/>
+    </main><SiteFooter/>
     <div className={s.notice} role="status">{notice && <><span>{notice}</span><button onClick={() => setNotice("")} aria-label="Dismiss notification">×</button></>}</div>
     <dialog ref={dialog} className={s.dialog} onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}><div className={s.dialogHeading}><h2>{panel === "cart" ? `Your cart (${count})` : panel === "wishlist" ? "Your wishlist" : "Product details"}</h2><button onClick={() => dialog.current?.close()} aria-label="Close dialog">×</button></div>
       {<>{data.products.filter(p => panel === "cart" ? cart[p.id] > 0 : saved.includes(p.id)).map(p => <div className={s.cartItem} key={p.id}><Art src={p.image} alt={p.name}/><div><h3>{p.name}</h3><b>PKR {money(p.price)}</b>{panel === "cart" ? <div className={s.quantity}><button aria-label={`Decrease quantity of ${p.name}`} onClick={() => setCart(c => ({ ...c, [p.id]: Math.max(0, c[p.id] - 1) }))}>−</button><span>{cart[p.id]}</span><button aria-label={`Increase quantity of ${p.name}`} onClick={() => add(p)}>+</button></div> : <div className={s.quantity}><button onClick={() => add(p)}>Add to cart</button><button onClick={() => toggleSave(p)}>Remove</button></div>}</div></div>)}{(panel === "cart" ? count === 0 : saved.length === 0) && <div className={s.empty}><Icon name={panel === "cart" ? "cart" : "heart"}/><h3>{panel === "cart" ? "Your cart is empty" : "Save something you love"}</h3><p>{panel === "cart" ? "Explore the deals and add your favourites." : "Tap the heart on any product to save it here."}</p></div>}{panel === "cart" && count > 0 && <div className={s.total}><b>Subtotal</b><strong>PKR {money(total)}</strong><Link href="/checkout" onNavigate={() => dialog.current?.close()} className={s.primary}>VIEW CART &amp; CHECKOUT</Link></div>}</>}

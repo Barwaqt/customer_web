@@ -12,3 +12,48 @@
 
 /* Match the logo/cart header gutters on smaller screens. */
 @media(max-width:760px){.home,.footer{width:calc(100% - 24px)}.brandGrid{grid-template-columns:repeat(3,1fr)}}
+
+/* Footer — matches the reference marketplace footer layout. */
+.siteFooter{border-top:1px solid #e5e7eb;background:#fff;color:#141d23;margin-top:35px}
+.footerInner{max-width:1020px;width:calc(100% - 48px);margin:auto}
+.footerTop{display:grid;grid-template-columns:.85fr repeat(5,1fr);gap:22px;padding:38px 0 34px;align-items:start}
+.footerBrand{display:block}
+.footerBrand img{width:126px;height:auto;display:block}
+.footerCol h3,.footerApp h3{font-size:11px;font-weight:700;letter-spacing:.35px;color:#141d23;margin:0 0 15px;white-space:nowrap}
+.footerCol a{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#4b5563;margin:0 0 8px;line-height:1.4;white-space:nowrap;width:fit-content}
+.footerCol a:hover{color:#098a42}
+.hiring{background:#12a150;color:#fff;font-size:8.5px;font-weight:700;line-height:1;padding:3px 5px;border-radius:3px}
+.appBadge{display:flex;align-items:center;gap:9px;background:#050b14;color:#fff;border-radius:7px;padding:6px 12px;min-height:37px;width:100%;margin-bottom:9px}
+.appBadge:hover{background:#0d1724}
+.appBadge>svg{flex:0 0 auto}
+.appBadge>span{display:flex;flex-direction:column;line-height:1.05}
+.appBadge small{font-size:8px;color:#e5e7eb;letter-spacing:.1px}
+.appBadge b{font-size:14.5px;font-weight:600;letter-spacing:-.2px;white-space:nowrap}
+.connect{margin-top:16px}
+.footerApp h4{font-size:12px;font-weight:700;color:#141d23;margin:0 0 10px}
+.socials{display:flex;gap:9px}
+.socials a{width:26px;height:26px;border-radius:50%;background:#f1f3f5;color:#374151;display:grid;place-items:center}
+.socials a:hover{background:#e5e7eb;color:#098a42}
+.socials svg{width:13px;height:13px}
+.copyright{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;border-top:1px solid #e5e7eb;padding:20px 0 24px;font-size:11px;color:#6b7280}
+.marketplace{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.marketplace>span:last-child{margin-left:6px}
+.marketplaceMark{width:24px;height:24px;border-radius:6px;background:#050b14;color:#93de1e;font-size:13px;font-weight:800;display:grid;place-items:center;line-height:1}
+.marketplace b{font-size:12px;font-weight:700;color:#141d23}
+.payments{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.paymentLabel{font-size:10px;letter-spacing:.3px;font-weight:600;color:#9ca3af;margin-right:2px}
+.payBadge{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:4px;font-size:10px;font-weight:700;line-height:1;white-space:nowrap}
+.payVisa{background:#fff;border:1px solid #e5e7eb;color:#1a1f71;font-style:italic;font-size:11px;letter-spacing:.2px}
+.payMaster{background:#fff;border:1px solid #e5e7eb;color:#eb001b;font-size:9.5px;letter-spacing:-.1px}
+.mcCircles{position:relative;width:13px;height:9px;flex:0 0 auto}
+.mcCircles:before,.mcCircles:after{content:'';position:absolute;top:0;width:9px;height:9px;border-radius:50%}
+.mcCircles:before{left:0;background:#eb001b}
+.mcCircles:after{right:0;background:#f79e1b;opacity:.9}
+.payEasypaisa{background:#d7f5e3;color:#0e9f5b}
+.payJazz{background:#fde4e3;color:#e11d48}
+.payEasypaisa,.payJazz{font-size:10px}
+.payCod{background:#f1f2f4;color:#4b5563}
+@media(max-width:1100px){.footerTop{grid-template-columns:repeat(3,1fr);gap:28px}.footerBrand{grid-column:1/-1}}
+@media(max-width:760px){.footerInner{width:calc(100% - 32px)}.footerTop{grid-template-columns:repeat(2,1fr);gap:24px;padding:28px 0 26px}.copyright{flex-direction:column;align-items:flex-start;gap:14px}.footerCol h3,.footerApp h3{white-space:normal}}
+@media(max-width:430px){.footerCol a{white-space:normal}}
+@media(max-width:330px){.footerTop{grid-template-columns:1fr}.appBadge{max-width:190px}}
