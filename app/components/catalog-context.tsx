@@ -5,7 +5,7 @@ import {api,type Product as ApiProduct,type Category as ApiCategory} from './com
 import {useShop} from './shop-store';
 
 export type CatalogVariant={id:string;name:string;priceMinor:number;compareAtPriceMinor?:number|null;stock:number;image?:string|null;options?:Record<string,string>};
-export type CatalogProduct=(typeof reference.products)[number]&{stock:number;description:string;vendorId:string;vendorName:string;vendorSlug?:string;slug?:string;vendorLogo?:string;vendorExpressMinutes?:number;vendorStandardDays:number;categoryId:string;brandId?:string;brandName?:string;brandSlug?:string;images:string[];attributes:Record<string,string>;variants?:CatalogVariant[];sourceId?:string};
+export type CatalogProduct=(typeof reference.products)[number]&{stock:number;description:string;vendorId:string;vendorName:string;vendorSlug?:string;slug?:string;vendorLogo?:string;vendorExpressMinutes?:number;vendorStandardDays:number;categoryId:string;brandId?:string;brandName?:string;brandSlug?:string;images:string[];attributes:Record<string,string>;variants?:CatalogVariant[];sourceId?:string;reviewCount:number};
 export type CatalogCategory={id:string;slug:string;title:string;parent:string;image:string;productIds:string[]};
 export type CatalogBrand={id:string;name:string;slug:string;image?:string|null};
 
@@ -38,7 +38,8 @@ export function adapt(p:ApiProduct):CatalogProduct{
     image:images[0]||'/product-placeholder.svg',
     section:p.category?.name||source?.section||'Products',
     group:source?.group??groups[p.category?.slug||'']??1,
-    rating:p.reviews?.length?p.reviews.reduce((n,r)=>n+r.rating,0)/p.reviews.length:0,
+    rating:p.rating??(p.reviews?.length?p.reviews.reduce((n,r)=>n+r.rating,0)/p.reviews.length:0),
+    reviewCount:p.reviewCount??p.reviews?.length??0,
     stock:p.stock,
     description:p.description,
     vendorId:p.vendorId,

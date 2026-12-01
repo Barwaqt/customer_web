@@ -1,7 +1,7 @@
 'use client';
 import Image from 'next/image';
 import Link from 'next/link';
-import type {ReactNode} from 'react';
+import {useEffect,useState,type ReactNode} from 'react';
 import {useCatalog,type CatalogProduct,type CatalogBrand} from './catalog-context';
 import {BrandLogo} from './brand';
 import {BrandLoader} from './brand-loader';
@@ -21,7 +21,19 @@ function VendorCard({vendor}:{vendor:TopVendor}){const stars=vendor.rating>0?ven
 // Top Picks Near You shows the highest-ranked approved vendors. If the ranking
 // call fails or finds nothing, the CMS collection tiles stay as a fallback.
 function FeaturedSection({value}:{value:HomeContent['featured']}){const top=useApi<{items:TopVendor[]}>('/catalog/vendors/top?limit=4');const vendors=top.data?.items??[];return <section className={s.section}><header><div><h2>{value.title} {value.badge&&<small>{value.badge}</small>}</h2><p>{value.description}</p></div><Link href="/vendors">{value.linkLabel}</Link></header><div className={s.featured}>{top.loading?[0,1,2,3].map(i=><div key={i} className={s.vendorSkeleton} aria-hidden="true"/>):vendors.length?vendors.map(vendor=><VendorCard key={vendor.id} vendor={vendor}/>):value.items.map((item,i)=><Link key={i} href={item.href}><Art src={item.image} alt={item.alt}/><h3>{item.title}</h3><p>{item.description}</p><span>{item.linkLabel}</span></Link>)}{value.promos.map((item,i)=><div key={i} className={`${s.promo} ${i%2?s.lime:''}`}><small>{item.eyebrow}</small><h3 style={{whiteSpace:'pre-line'}}>{item.title}</h3><p>{item.description}</p><Link href={item.href}>{item.linkLabel}</Link></div>)}</div></section>;}
-export function HomeSections({card}:{card:(p:CatalogProduct)=>ReactNode}){const data=useCatalog(),homepage=useHomepage();const content=homepage.document?.content;if(!content)return homepage.error?<ErrorState title={homepage.error} onRetry={homepage.reload}/>:<BrandLoader label="Loading homepage…"/>;
+type CardRenderer=(p:CatalogProduct,variant?:'flash')=>ReactNode;
+// Flash deals are a CMS product collection with an optional deadline. The timer
+// starts after mount so server and client markup stay identical.
+function FlashSection({value,products,card}:{value:HomeContent['flash'];products:CatalogProduct[];card:CardRenderer}){
+ const [now,setNow]=useState(0);
+ const ends=value.endsAt?new Date(value.endsAt).getTime():0;
+ const live=Number.isFinite(ends)&&ends>0;
+ useEffect(()=>{if(!live)return;const start=window.setTimeout(()=>setNow(Date.now()),0);const id=window.setInterval(()=>setNow(Date.now()),1000);return()=>{window.clearTimeout(start);window.clearInterval(id);};},[live,ends]);
+ const left=live&&now?Math.max(0,ends-now):0;
+ const total=Math.floor(left/1000),pad=(n:number)=>String(n).padStart(2,'0');
+ const parts=left?[[pad(Math.floor(total/3600)),'HRS'],[pad(Math.floor(total/60)%60),'MIN'],[pad(total%60),'SEC']]:[];
+ return <section className={s.flash}><header className={s.flashHeader}><div className={s.flashTitle}><span className={s.flashBolt} aria-hidden="true">⚡</span><div><h2>{value.title}</h2>{value.description&&<p>{value.description}</p>}</div></div><div className={s.flashActions}>{parts.length>0&&<div className={s.countdown} role="timer" aria-label="Time left at these prices"><small>ENDS IN</small>{parts.map(([digits,unit],i)=><span key={unit}>{i>0&&<i aria-hidden="true">:</i>}<b>{digits}</b></span>)}</div>}<Link href={'/category/'+value.categorySlug}>{value.linkLabel}</Link></div></header><div className={s.products}>{products.map(p=>card(p,'flash'))}</div></section>;}
+export function HomeSections({card}:{card:CardRenderer}){const data=useCatalog(),homepage=useHomepage();const content=homepage.document?.content;if(!content)return homepage.error?<ErrorState title={homepage.error} onRetry={homepage.reload}/>:<BrandLoader label="Loading homepage…"/>;
  const pick=(row:HomeProductRow)=>{const products=data.catalogProducts;if(row.productIds.length)return row.productIds.flatMap(id=>{const p=products.find(p=>p.id===id);return p?[p]:[];}).slice(0,6);if(row.categorySlug==='all-products')return products.slice(0,6);const category=data.catalogCategories.find(c=>c.slug===row.categorySlug);return products.filter(p=>category?.productIds.includes(p.id)).slice(0,6);};
  const {heroMain:main,heroSide:side,featured,flash,banners,upgrade,benefits,searches}=content;
  const showMain=main.enabled&&heroSlides(main).some(slide=>slide.enabled),showSide=side.enabled&&heroSlides(side).some(slide=>slide.enabled);
@@ -29,10 +41,10 @@ export function HomeSections({card}:{card:(p:CatalogProduct)=>ReactNode}){const 
 
  <CategorySection value={content.topCategories} variant="top"/>
  {featured.enabled&&<FeaturedSection value={featured}/>}
- {flash.enabled&&<section className={s.flash}><header><div><h2>{flash.title}</h2><p>{flash.description}</p></div><Link href={'/category/'+flash.categorySlug}>{flash.linkLabel}</Link></header><div className={s.products}>{pick(flash).map(card)}</div></section>}
+ {flash.enabled&&<FlashSection value={flash} products={pick(flash)} card={card}/>}
  {banners.enabled&&<section className={s.banners}>{banners.items.map((item,i)=><Link href={item.href} key={i}><Art src={item.image} alt={item.alt}/><div><small>{item.description}</small><h2>{item.title}</h2><span>{item.linkLabel}</span></div></Link>)}</section>}
  <CategorySection value={content.popularCategories} variant="popular"/>
- <div id="products">{content.productRows.filter(row=>row.enabled).map((row,i)=><section className={s.section} key={i}><header><div><h2>{row.title}</h2><p>{row.description}</p></div><Link href={'/category/'+row.categorySlug}>{row.linkLabel}</Link></header><div className={s.products}>{pick(row).map(card)}</div></section>)}</div>
+ <div id="products">{content.productRows.filter(row=>row.enabled).map((row,i)=><section className={s.section} key={i}><header><div><h2>{row.title}</h2><p>{row.description}</p></div><Link href={'/category/'+row.categorySlug}>{row.linkLabel}</Link></header><div className={s.products}>{pick(row).map(p=>card(p))}</div></section>)}</div>
  <CategorySection value={content.moreCategories} variant="more"/>
  {upgrade.enabled&&<section className={s.upgrade}><Art src={upgrade.image} alt={upgrade.alt}/><div><span>{upgrade.eyebrow}</span><h2>{upgrade.title}{upgrade.highlight&&<><br/>{upgrade.highlight}</>}</h2><p>{upgrade.description}</p><Link href={upgrade.href}>{upgrade.linkLabel}</Link></div></section>}
  {benefits.enabled&&<section className={s.benefits}>{benefits.items.map((item,i)=><div key={i}><span>{item.icon}</span><div><b>{item.title}</b><p>{item.description}</p></div></div>)}</section>}

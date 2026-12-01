@@ -11,3 +11,17 @@
 /* Homepage catalogue cards */
 .main{max-width:none}.main .product{min-width:0;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:white;display:flex;flex-direction:column}.main .productArt{height:190px;background:#f7f8fa;position:relative}.main .imageButton{height:100%;width:100%;padding:0;border:0;background:transparent;overflow:hidden}.main .imageButton img{height:100%;width:100%;object-fit:cover}.main .best{background:#ef4444;color:white;top:8px;left:8px;border-radius:4px;padding:3px 5px;font-size:8px}.main .productBody{padding:9px;display:flex;flex:1;flex-direction:column}.main .cardBrand{font-size:9px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#098a42;margin-bottom:3px}.main .productName{font-size:12px;font-weight:600;line-height:1.5;min-height:36px;text-align:left;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.main .price{font-size:15px;margin:7px 0}.main .price small{font-size:10px}.main .price del{font-size:9px}.main .price>span{font-size:9px;color:#098a42}.main .rating{font-size:10px;margin-top:8px}.cartCta{border:0;border-radius:5px;background:#93de1e;color:#021016;padding:9px 5px;font-size:10px;font-weight:700;width:100%;margin-top:auto}.main .save{background:#ffffffdf;border-radius:50%;right:7px;top:7px;width:27px;height:27px}.main .save svg{width:17px}.main .results{max-width:1240px;margin:auto}.main>.section{max-width:1288px;margin:auto}@media(max-width:600px){.main .productArt{height:165px}.main .productName{font-size:11px}.main .price{font-size:14px}.main .productBody{padding:8px}}
 @media(max-width:760px){.headerActions{gap:14px}.actionLabel{display:none}.cartButton{gap:0;height:40px;padding:0 12px}.cartLabel{display:none}.headerAction svg{width:22px;height:22px}}
+
+/* Flash deal card variant: taller media, rating count and a delivery CTA. */
+.flashProduct{border-color:#fff;border-radius:13px;box-shadow:0 8px 18px rgba(11,31,22,.10)}
+.flashProduct .productArt{height:150px;background:#f6f7f8}
+.flashProduct .productBody{padding:11px 11px 12px}
+.flashProduct .rating small{font-size:9px;font-weight:400;color:#64748b;margin-left:2px}
+.flashProduct .price{font-size:15px;margin:7px 0 0}
+.flashProduct .price del{font-size:11px;font-weight:400;color:#94a3b8;margin-left:3px}
+.flashProduct .flashCta{margin-top:10px;border-radius:8px;padding:10px 6px;font-size:11px}
+
+.flashProduct .productName{order:1}
+.flashProduct .price{order:2}
+.flashProduct .rating{order:3;margin:6px 0 0}
+.flashProduct .flashCta{order:4}
