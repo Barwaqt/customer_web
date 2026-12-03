@@ -1,6 +1,6 @@
 export type PolicyKey = 'privacy' | 'returns' | 'terms' | 'shipping' | 'warranty' | 'disputes';
 
-export type PolicySection = {heading: string; body: string[]; list?: string[]};
+export type PolicySection = {heading: string; body?: string[]; list?: string[]};
 
 export type PolicyDoc = {
   title: string;

@@ -33,7 +33,7 @@ export function PolicyPage({page}:{page:PolicyKey}) {
         <article className={s.article}>
           {doc.sections.map(section=><section key={section.heading}>
             <h2>{section.heading}</h2>
-            {section.body.map((text,i)=><p key={i}>{text}</p>)}
+            {section.body?.map((text,i)=><p key={i}>{text}</p>)}
             {section.list&&<ul>{section.list.map(item=><li key={item}>{item}</li>)}</ul>}
           </section>)}
         </article>
