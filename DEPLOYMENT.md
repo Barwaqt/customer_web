@@ -35,7 +35,7 @@ Add these **environment variables**:
 | --- | --- |
 | PM2_APP_NAME | Default `barwaqt-customer`; override only if the process name changes |
 | WEB_PORT | Existing web listening port, default 3000 |
-| WEB_PUBLIC_URL | Public storefront origin; defaults to `https://stagging.barwaqt.com` |
+| WEB_PUBLIC_URL | Public storefront origin; defaults to `https://barwaqt.com` |
 | DEPLOY_PORT | SSH port, default 22 |
 
 Restrict production deployment branches to main. Required environment reviewers or wait timers pause deployment; leave them disabled if unattended deployment is intended. Configure branch protection to require the test job before merging.
@@ -48,4 +48,4 @@ This is an in-place deployment with brief restart downtime and no automatic roll
 
 ## Public request origin
 
-Mutations are checked against the public origin for CSRF protection, independently of the internal Nginx URL. The origin is accepted when it matches `https://barwaqt.com`, `APP_ORIGIN` if that is set, or the `Host` and `X-Forwarded-Proto` that Nginx forwards, so `https://stagging.barwaqt.com` works without extra configuration. Set `APP_ORIGIN` to the exact public origin (and rebuild/restart) only when a proxy rewrites `Host`, for example `APP_ORIGIN=https://stagging.barwaqt.com`. Missing, `null` and foreign Origin headers on mutations remain rejected.
+Mutations are checked against the public origin for CSRF protection, independently of the internal Nginx URL. The origin is accepted when it matches `https://barwaqt.com`, `APP_ORIGIN` if that is set, or the `Host` and `X-Forwarded-Proto` that Nginx forwards, so `https://barwaqt.com` works without extra configuration. Set `APP_ORIGIN` to the exact public origin (and rebuild/restart) only when a proxy rewrites `Host`, for example `APP_ORIGIN=https://www.barwaqt.com`. Missing, `null` and foreign Origin headers on mutations remain rejected.

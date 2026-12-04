@@ -26,11 +26,11 @@ for (const kind of ['auth', 'commerce']) {
     for (const origin of ['https://evil.example', undefined, 'null', canonical + '.evil.example']) assert.equal((await invoke(origin)).status, 403);
   });
   test(`${kind}: the deployment's forwarded public host needs no APP_ORIGIN`, async () => {
-    assert.equal((await invoke('https://stagging.barwaqt.com', { NODE_ENV: 'production' }, 'http://127.0.0.1:3000/api/test', 'stagging.barwaqt.com')).status, 401);
-    assert.equal((await invoke('https://evil.example', { NODE_ENV: 'production' }, 'http://127.0.0.1:3000/api/test', 'stagging.barwaqt.com')).status, 403);
+    assert.equal((await invoke('https://www.barwaqt.com', { NODE_ENV: 'production' }, 'http://127.0.0.1:3000/api/test', 'www.barwaqt.com')).status, 401);
+    assert.equal((await invoke('https://evil.example', { NODE_ENV: 'production' }, 'http://127.0.0.1:3000/api/test', 'www.barwaqt.com')).status, 403);
   });
-  test(`${kind}: explicit staging origin replaces production origin`, async () => {
-    const env = { NODE_ENV: 'production', APP_ORIGIN: 'https://stagging.barwaqt.com' };
+  test(`${kind}: explicit alternate origin replaces production origin`, async () => {
+    const env = { NODE_ENV: 'production', APP_ORIGIN: 'https://www.barwaqt.com' };
     assert.equal((await invoke(env.APP_ORIGIN, env)).status, 401);
     assert.equal((await invoke(canonical, env)).status, 403);
   });
