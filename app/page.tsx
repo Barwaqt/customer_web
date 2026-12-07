@@ -14,6 +14,7 @@ import { BrandLoader } from "./components/brand-loader";
 import { ErrorState } from "./components/error-state";
 import { HeaderActions } from "./components/header-actions";
 import DeliveryLocation from "./components/delivery-location";
+import { HeaderSearch } from "./components/search-suggestions";
 import s from "./page.module.css";
 
 type Product = CatalogProduct;
@@ -89,7 +90,7 @@ function Storefront({ initialQuery, initialBrand }: { initialQuery: string; init
   const homeLoading = (data.loading || !homepage.document) && !blockingError;
   return <>
     <a className={s.skip} href="#main">Skip to content</a>
-    <header className={s.header}><Link className={s.logo} href="/" aria-label="Barwaqt home" onClick={()=>{setQuery("");setInput("");setBrand("");window.scrollTo({top:0,behavior:"auto"});}}><BrandLogo/></Link><DeliveryLocation/><form className={s.search} onSubmit={e => { e.preventDefault(); search(input); }}><input type="search" aria-label="Search products" placeholder="What are you looking for?" value={input} onChange={e => setInput(e.target.value)}/><button type="submit" aria-label="Search"><Icon name="search"/></button></form><HeaderActions count={count} onCart={() => openPanel("cart")}/></header>
+    <header className={s.header}><Link className={s.logo} href="/" aria-label="Barwaqt home" onClick={()=>{setQuery("");setInput("");setBrand("");window.scrollTo({top:0,behavior:"auto"});}}><BrandLogo/></Link><DeliveryLocation/><HeaderSearch value={input} onValueChange={setInput} onSearch={search}/><HeaderActions count={count} onCart={() => openPanel("cart")}/></header>
     <CategoryNavigation/>
     <main id="main" className={s.main}>
 {query||brand?<section className={s.section} id="products"><div className={s.sectionHeading}><h1>{query?<>Results for “{query}”</>:<>{brandName} products</>} <small>({shown.length})</small></h1><button type="button" onClick={returnHome}>← Back to homepage</button></div>{shown.length?<div className={s.results}>{shown.map(p=>card(p))}</div>:<div className={s.empty}><h2>No products found</h2><p>Try another product, brand or category.</p></div>}</section>:<>{homeLoading?<BrandLoader label="Loading your storefront…"/>:blockingError?<ErrorState message={blockingError} onRetry={()=>{data.reload();homepage.reload();}}/>:<HomeSections card={card}/>}</>}
