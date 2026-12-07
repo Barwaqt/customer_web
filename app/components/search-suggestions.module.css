@@ -1,11 +1,13 @@
 .form{position:relative}
-.panel{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 18px 40px rgba(2,16,22,.14);padding:6px;z-index:30;max-height:min(70vh,460px);overflow-y:auto}
-.option{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:7px 9px;border-radius:8px;cursor:pointer;font:inherit;color:#021016}
-.option:hover,.active{background:#f1f5f9}
-.thumb{width:36px;height:36px;border-radius:6px;object-fit:contain;background:#f7f8fa;flex-shrink:0}
-.text{display:grid;min-width:0;flex:1;gap:2px}
-.text b{font-size:13px;font-weight:500;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.text small{font-size:11px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.price{font-size:12px;font-weight:700;white-space:nowrap;color:#021016;margin-left:auto}
-.all{display:block;width:100%;border:0;border-top:1px solid #e2e8f0;background:none;text-align:left;padding:10px 9px 7px;margin-top:4px;font:inherit;font-size:12px;font-weight:600;color:#098a42;cursor:pointer}
-.all:hover{text-decoration:underline}
+/* The panel lives inside the form, so every rule here is scoped under .panel to
+   beat page.module.css `.search button` styles that are meant for the header icon. */
+.panel{position:absolute;top:calc(100% + 6px);left:0;right:0;display:block;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 18px 40px rgba(2,16,22,.14);padding:6px;z-index:30;max-height:min(70vh,460px);overflow-y:auto}
+.panel .option{display:flex;align-items:center;gap:10px;width:100%;height:auto;min-height:50px;border:0;background:none;text-align:left;padding:7px 9px;border-radius:8px;cursor:pointer;font:inherit;color:#021016}
+.panel .option:hover,.panel .active{background:#f1f5f9}
+.panel .thumb{width:36px;height:36px;min-width:36px;border-radius:6px;object-fit:contain;background:#f7f8fa;flex-shrink:0}
+.panel .text{display:flex;flex-direction:column;min-width:0;flex:1;gap:2px}
+.panel .text b{font-size:13px;font-weight:500;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel .text small{font-size:11px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel .price{font-size:12px;font-weight:700;white-space:nowrap;color:#021016;margin-left:auto;flex-shrink:0}
+.panel .all{display:block;width:100%;height:auto;border:0;border-top:1px solid #e2e8f0;background:none;text-align:left;padding:10px 9px 7px;margin-top:4px;border-radius:0;font:inherit;font-size:12px;font-weight:600;color:#098a42;cursor:pointer}
+.panel .all:hover{background:none;text-decoration:underline}
