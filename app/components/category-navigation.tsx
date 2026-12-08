@@ -56,11 +56,10 @@ export default function CategoryNavigation() {
     };
   }, [active]);
 
-  // Sort parent categories by product count so the richest/primary categories show first
+  // Keep the API order: admins set it from Admin › Categories › Storefront navigation order
   const parentCategories: { title: string; slug: string; nav?: NavCategory; count: number }[] = useMemo(() => {
     if (data.categories && data.categories.length > 0) {
-      const sorted = [...data.categories].sort((a, b) => (b.productIds?.length || 0) - (a.productIds?.length || 0));
-      return sorted.map(c => ({
+      return data.categories.map(c => ({
         title: c.title,
         slug: c.slug,
         nav: c,
