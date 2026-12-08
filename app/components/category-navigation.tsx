@@ -17,7 +17,7 @@ const defaultDepartments = [
 ];
 
 const brands = ["Prestige", "Royal Ford", "Tefal", "Pan", "Home Box", "Black Decker", "Danube Home", "Bath & Body Works", "Apex"];
-const MAX_BAR_CATEGORIES = 10;
+const MAX_BAR_CATEGORIES = 12;
 
 function chunkArray<T>(arr: T[], size: number): T[][] {
   const result: T[][] = [];

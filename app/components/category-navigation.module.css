@@ -7,7 +7,8 @@
 .nav {
   display: flex;
   align-items: center;
-  gap: 16px;
+  justify-content: flex-start;
+  gap: 14px;
   overflow: visible;
   padding: 10px max(16px, calc((100% - 1440px) / 2));
   border-bottom: 1px solid #e2e8f0;
@@ -63,7 +64,8 @@
   gap: 6px;
   cursor: pointer;
   flex-shrink: 0;
-  margin-left: 2px;
+  /* Sit the last item on the right content edge, level with the featured card */
+  margin-left: auto;
   transition: all 0.15s ease;
 }
 
@@ -287,12 +289,20 @@
 }
 
 /* Responsive category hiding so the bar NEVER has horizontal scroll */
+@media (max-width: 1500px) {
+  .department:nth-child(n+12) { display: none; }
+}
+
 @media (max-width: 1400px) {
-  .department:nth-child(n+10) { display: none; }
+  .department:nth-child(n+11) { display: none; }
 }
 
 @media (max-width: 1320px) {
-  .department:nth-child(n+9) { display: none; }
+  .department:nth-child(n+10) { display: none; }
+}
+
+@media (max-width: 1240px) {
+  .department:nth-child(n+8) { display: none; }
 }
 
 @media (max-width: 1150px) {
