@@ -29,9 +29,10 @@ export function HeaderSearch({ value, onValueChange, onSearch }: {
   onSearch?: (term: string) => void;
 }) {
   const router = useRouter();
-  const { products } = useCatalog();
+  const { products, categories } = useCatalog();
   const [draft, setDraft] = useState(value ?? "");
   const [open, setOpen] = useState(false);
+  const [catOpen, setCatOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const formRef = useRef<HTMLFormElement>(null);
   const listId = useId();
@@ -51,7 +52,10 @@ export function HeaderSearch({ value, onValueChange, onSearch }: {
 
   useEffect(() => {
     function close(event: PointerEvent) {
-      if (!formRef.current?.contains(event.target as Node)) setOpen(false);
+      if (!formRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+        setCatOpen(false);
+      }
     }
     document.addEventListener("pointerdown", close);
     return () => document.removeEventListener("pointerdown", close);
@@ -62,6 +66,7 @@ export function HeaderSearch({ value, onValueChange, onSearch }: {
     onValueChange?.(next);
     setActive(-1);
     setOpen(true);
+    setCatOpen(false);
   }
 
   function submit(next: string) {
@@ -69,6 +74,7 @@ export function HeaderSearch({ value, onValueChange, onSearch }: {
     if (!value) return;
     trackSearch(value);
     setOpen(false);
+    setCatOpen(false);
     setActive(-1);
     if (onSearch) onSearch(value);
     else router.push("/?q=" + encodeURIComponent(value));
@@ -113,6 +119,49 @@ export function HeaderSearch({ value, onValueChange, onSearch }: {
         submit(term);
       }}
     >
+      <div className={ss.category}>
+        <button
+          type="button"
+          className={ss.categoryTrigger}
+          aria-haspopup="listbox"
+          aria-expanded={catOpen}
+          onClick={() => {
+            setCatOpen((current) => !current);
+            setOpen(false);
+          }}
+        >
+          All Categories
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={catOpen ? ss.chevronOpen : ""}>
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+        {catOpen && (
+          <div className={ss.categoryPanel} role="listbox" aria-label="Shop by category">
+            <button
+              type="button"
+              role="option"
+              aria-selected={false}
+              onClick={() => setCatOpen(false)}
+            >
+              All Categories
+            </button>
+            {categories.map((category) => (
+              <button
+                key={category.slug}
+                type="button"
+                role="option"
+                aria-selected={false}
+                onClick={() => {
+                  setCatOpen(false);
+                  router.push(`/category/${category.slug}`);
+                }}
+              >
+                {category.title}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
       <input
         type="search"
         role="combobox"
@@ -120,7 +169,10 @@ export function HeaderSearch({ value, onValueChange, onSearch }: {
         placeholder="What are you looking for?"
         value={term}
         onChange={(event) => update(event.target.value)}
-        onFocus={() => setOpen(true)}
+        onFocus={() => {
+          setOpen(true);
+          setCatOpen(false);
+        }}
         onKeyDown={onKeyDown}
         autoComplete="off"
         aria-autocomplete="list"

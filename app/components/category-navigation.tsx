@@ -17,7 +17,7 @@ const defaultDepartments = [
 ];
 
 const brands = ["Prestige", "Royal Ford", "Tefal", "Pan", "Home Box", "Black Decker", "Danube Home", "Bath & Body Works", "Apex"];
-const MAX_BAR_CATEGORIES = 8;
+const MAX_BAR_CATEGORIES = 10;
 
 function chunkArray<T>(arr: T[], size: number): T[][] {
   const result: T[][] = [];
@@ -154,31 +154,18 @@ export default function CategoryNavigation() {
     <div className={s.root} ref={root}>
       <nav className={s.nav} aria-label="Shop departments">
         {/* Visible primary categories on one page without scroll */}
-        {visibleCategories.map(cat => {
-          const isSelected = active === cat.slug;
-          return (
-            <div className={s.department} key={cat.slug}>
-              <Link
-                onMouseEnter={() => setActive(cat.slug)}
-                href={`/category/${cat.slug}`}
-                onClick={() => setActive(null)}
-              >
-                {cat.title}
-              </Link>
-              <button
-                aria-label={`Browse ${cat.title}`}
-                aria-controls={id}
-                aria-expanded={isSelected}
-                onClick={e => {
-                  trigger.current = e.currentTarget;
-                  setActive(isSelected ? null : cat.slug);
-                }}
-              >
-                ⌄
-              </button>
-            </div>
-          );
-        })}
+        {visibleCategories.map(cat => (
+          <div className={s.department} key={cat.slug}>
+            <Link
+              onMouseEnter={() => setActive(cat.slug)}
+              onFocus={() => setActive(cat.slug)}
+              href={`/category/${cat.slug}`}
+              onClick={() => setActive(null)}
+            >
+              {cat.title}
+            </Link>
+          </div>
+        ))}
 
         {/* All Categories button placed right after visible categories */}
         <button
@@ -190,7 +177,7 @@ export default function CategoryNavigation() {
             setActive(isAll ? null : "all");
           }}
         >
-          All Categories <span>⌄</span>
+          All Categories
         </button>
       </nav>
 

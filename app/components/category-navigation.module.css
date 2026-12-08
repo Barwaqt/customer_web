@@ -7,7 +7,7 @@
 .nav {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
   overflow: visible;
   padding: 10px max(16px, calc((100% - 1440px) / 2));
   border-bottom: 1px solid #e2e8f0;
@@ -21,7 +21,6 @@
 .department {
   display: flex;
   align-items: center;
-  gap: 3px;
   flex-shrink: 0;
 }
 
@@ -288,8 +287,12 @@
 }
 
 /* Responsive category hiding so the bar NEVER has horizontal scroll */
+@media (max-width: 1400px) {
+  .department:nth-child(n+10) { display: none; }
+}
+
 @media (max-width: 1320px) {
-  .department:nth-child(n+8) { display: none; }
+  .department:nth-child(n+9) { display: none; }
 }
 
 @media (max-width: 1150px) {
@@ -308,7 +311,7 @@
 }
 
 @media (max-width: 680px) {
-  .nav { padding: 8px 12px; gap: 10px; font-size: 12px; }
+  .nav { padding: 8px 12px; gap: 12px; font-size: 12px; }
   .department:nth-child(n+4) { display: none; }
   .panel { padding: 16px 12px; max-height: 70dvh; }
   .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
