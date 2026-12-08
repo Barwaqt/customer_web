@@ -19,7 +19,6 @@ const icon=(paths:string)=>function StoreIcon({size=15}:{size?:number}){return <
 const ShieldIcon=icon('M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z');
 const PinIcon=icon('M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0|M9 10h6M12 7v6');
 const TruckIcon=icon('M2 6h12v10H2z|M14 9h4l4 4v3h-8|M5 20v-2M18 20v-2');
-const StoreIcon=icon('M4 4h16l1 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z|M5 11v9h14v-9');
 const SearchIcon=icon('M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16|M21 21l-4.3-4.3');
 
 const stars=(value:number,size=13)=>{
@@ -48,7 +47,6 @@ export default function VendorStore({id}:{id:string}){
  const [search,setSearch]=useState('');
  const [sort,setSort]=useState('newest');
  const [categoryId,setCategoryId]=useState('');
- const [following,setFollowing]=useState(()=>typeof window!=='undefined'&&localStorage.getItem('barwaqt:follow:'+id)==='1');
  useEffect(()=>{const t=setTimeout(()=>setSearch(searchInput.trim()),350);return()=>clearTimeout(t);},[searchInput]);
  const vendor=store.data;
  const products=useApi<ProductPage>(vendor?'/catalog/products?limit=48&page=1&vendorId='+vendor.id+(search?'&search='+encodeURIComponent(search):'')+(sort?'&sort='+sort:'')+(categoryId?'&categoryId='+categoryId:''):null);
@@ -62,7 +60,6 @@ export default function VendorStore({id}:{id:string}){
  const reviewCount=v.reviewCount||0;
  const breakdown=v.ratingBreakdown||{};
  const expressEta=items.find(p=>p.expressDelivery&&p.expressEtaMinutes)?.expressEtaMinutes;
- const follow=()=>{const next=!following;setFollowing(next);if(next)localStorage.setItem('barwaqt:follow:'+v.id,'1');else localStorage.removeItem('barwaqt:follow:'+v.id);};
  const primaryCategory=v.categories?.[0];
  const categories=[{id:'',name:'All Products'},...(v.categories||[])].filter((c,i,list)=>list.findIndex(x=>x.name===c.name)===i);
  const mapQuery=encodeURIComponent(`${v.zone}, ${v.city}, Pakistan`);
@@ -95,10 +92,6 @@ export default function VendorStore({id}:{id:string}){
      <span>{Math.round(rating/5*100)}% Positive</span>
      <a className={s.readReviews} href="#reviews">Read Reviews</a>
     </div>
-   </div>
-   <div className={s.storeActions}>
-    <button type="button" className={s.follow} onClick={follow}>{following?'✓ Following Store':'+ Follow Store'}</button>
-    <Link className={s.chat} href="/support"><StoreIcon size={14}/> Chat with Seller</Link>
    </div>
   </section>
 
@@ -150,6 +143,7 @@ export default function VendorStore({id}:{id:string}){
      <div className={s.cardPrice}>{money(p.priceMinor)}{p.compareAtPriceMinor&&p.compareAtPriceMinor>p.priceMinor&&<del>{money(p.compareAtPriceMinor)}</del>}</div>
      <div className={s.cardMeta}>{stars(p.rating||0)}<span>({p.reviewCount||0})</span></div>
      {delivery&&<span className={s.delivery}><TruckIcon size={12}/> {delivery}</span>}
+     <button type="button" className={s.addToCart} disabled={p.stock<1||(shop.cart[p.id]||0)>=Math.min(99,p.stock)} onClick={()=>{shop.setCart(c=>({...c,[p.id]:Math.min(99,p.stock,(c[p.id]||0)+1)})).catch(()=>{});}}>Add to cart</button>
     </article>;
    })}</div>}
    {!products.loading&&!products.error&&!items.length&&<p className={s.empty}>No products match this search yet.</p>}
