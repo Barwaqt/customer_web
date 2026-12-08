@@ -17,7 +17,6 @@ const defaultDepartments = [
 ];
 
 const brands = ["Prestige", "Royal Ford", "Tefal", "Pan", "Home Box", "Black Decker", "Danube Home", "Bath & Body Works", "Apex"];
-const MAX_BAR_CATEGORIES = 12;
 
 function chunkArray<T>(arr: T[], size: number): T[][] {
   const result: T[][] = [];
@@ -32,6 +31,10 @@ export default function CategoryNavigation() {
   const [active, setActive] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
+  const nav = useRef<HTMLElement>(null);
+  const allButton = useRef<HTMLButtonElement | null>(null);
+  const mirror = useRef<HTMLDivElement>(null);
+  const [barCount, setBarCount] = useState(8);
   const id = useId();
 
   useEffect(() => {
@@ -71,9 +74,39 @@ export default function CategoryNavigation() {
     }));
   }, [data.categories]);
 
-  // Display top categories on the single-page bar, followed by the "All Categories" button
+  // Display the categories that fit on the bar, followed by the "All Categories" button
   const visibleCategories = useMemo(() => {
-    return parentCategories.slice(0, MAX_BAR_CATEGORIES);
+    return parentCategories.slice(0, barCount);
+  }, [parentCategories, barCount]);
+
+  // Measure the hidden mirror row so the bar fills its full width with categories
+  useEffect(() => {
+    const el = nav.current;
+    const items = mirror.current;
+    if (!el || !items) return;
+
+    function fit() {
+      if (!el || !items) return;
+      const style = window.getComputedStyle(el);
+      const available = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const gap = parseFloat(style.columnGap) || 14;
+      // "All Categories" is always last, so reserve its width plus the gap before it
+      let used = allButton.current?.getBoundingClientRect().width ?? 120;
+      let count = 0;
+      for (const item of Array.from(items.children)) {
+        const width = item.getBoundingClientRect().width;
+        if (used + width + gap > available) break;
+        used += width + gap;
+        count += 1;
+      }
+      const next = Math.max(count, 1);
+      setBarCount(prev => (prev === next ? prev : next));
+    }
+
+    fit();
+    window.addEventListener("resize", fit);
+    document.fonts?.ready.then(fit).catch(() => {});
+    return () => window.removeEventListener("resize", fit);
   }, [parentCategories]);
 
   const activeCategory = useMemo(() => {
@@ -152,7 +185,7 @@ export default function CategoryNavigation() {
 
   return (
     <div className={s.root} ref={root}>
-      <nav className={s.nav} aria-label="Shop departments">
+      <nav className={s.nav} aria-label="Shop departments" ref={nav}>
         {/* Visible primary categories on one page without scroll */}
         {visibleCategories.map(cat => (
           <div className={s.department} key={cat.slug}>
@@ -167,8 +200,9 @@ export default function CategoryNavigation() {
           </div>
         ))}
 
-        {/* All Categories button placed right after visible categories */}
+        {/* All Categories button follows the last visible category */}
         <button
+          ref={allButton}
           className={s.all}
           aria-expanded={isAll}
           aria-controls={id}
@@ -179,6 +213,15 @@ export default function CategoryNavigation() {
         >
           All Categories
         </button>
+
+        {/* Off-screen mirror used only to measure how many categories fit */}
+        <div className={s.measure} ref={mirror} aria-hidden="true">
+          {parentCategories.map(cat => (
+            <div className={s.department} key={`measure-${cat.slug}`}>
+              <span>{cat.title}</span>
+            </div>
+          ))}
+        </div>
       </nav>
 
       {active && (
