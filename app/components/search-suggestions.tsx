@@ -33,6 +33,7 @@ export function HeaderSearch({ value, onValueChange, onSearch }: {
   const [draft, setDraft] = useState(value ?? "");
   const [open, setOpen] = useState(false);
   const [catOpen, setCatOpen] = useState(false);
+  const [panelTop, setPanelTop] = useState(0);
   const [active, setActive] = useState(-1);
   const formRef = useRef<HTMLFormElement>(null);
   const listId = useId();
@@ -49,6 +50,23 @@ export function HeaderSearch({ value, onValueChange, onSearch }: {
       })
       .slice(0, 7);
   }, [products, term]);
+
+  // The category panel spans the whole screen, so its top edge is measured from
+  // the search field instead of inheriting the form's box.
+  useEffect(() => {
+    if (!catOpen) return;
+    function measure() {
+      const rect = formRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      // Start below the department bar when it is on screen so it stays visible.
+      const departments = document.querySelector('nav[aria-label="Shop departments"]');
+      const bar = departments?.getBoundingClientRect().bottom ?? 0;
+      setPanelTop(Math.max(rect.bottom, bar) + 8);
+    }
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [catOpen]);
 
   useEffect(() => {
     function close(event: PointerEvent) {
@@ -136,7 +154,7 @@ export function HeaderSearch({ value, onValueChange, onSearch }: {
           </svg>
         </button>
         {catOpen && (
-          <div className={ss.categoryPanel} role="listbox" aria-label="Shop by category">
+          <div className={ss.categoryPanel} role="listbox" aria-label="Shop by category" style={{ top: panelTop }}>
             <button
               type="button"
               role="option"
