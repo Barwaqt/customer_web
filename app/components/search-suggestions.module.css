@@ -1,5 +1,5 @@
 /* Category scope dropdown sits inside the search field, before the input. */
-.form.form{padding:0 5px 0 0;gap:0}
+.form.form{position:relative;padding:0 5px 0 0;gap:0}
 .category{position:relative;display:flex;align-items:center;align-self:stretch;flex-shrink:0}
 .form .categoryTrigger{display:inline-flex;align-items:center;gap:7px;width:auto;height:100%;padding:0 14px 0 15px;border:0;border-right:1px solid #e2e8f0;border-radius:9px 0 0 9px;background:transparent;color:#021016;font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;flex-shrink:0}
 .form .categoryTrigger:hover{background:#f1f5f9}
