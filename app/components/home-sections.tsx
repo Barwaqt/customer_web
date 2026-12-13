@@ -4,7 +4,7 @@ import Link from 'next/link';
 import {useEffect,useState,type ReactNode} from 'react';
 import {useCatalog,type CatalogProduct,type CatalogBrand} from './catalog-context';
 import {BrandLogo} from './brand';
-import {BrandLoader} from './brand-loader';
+import {HomeSkeleton} from './home-skeleton';
 import {ErrorState} from './error-state';
 import {useHomepage} from './homepage-content';
 import type {HomeCategories,HomeContent,HomeProductRow} from './homepage-types';
@@ -14,7 +14,7 @@ import s from './home-sections.module.css';
 import {HeroCarousel} from './hero-carousel';
 import {heroSlides} from './homepage-types';
 function Art({src,alt,eager=false}:{src:string;alt:string;eager?:boolean}){if(!src?.trim())return null;return <Image src={src.trim()} alt={alt} width={800} height={500} loading={eager?'eager':'lazy'} unoptimized/>;}
-function BrandSection({brands}:{brands:CatalogBrand[]}){if(!brands.length)return null;return <section className={s.brands}><header><div><h2>Shop by brand</h2><p>Products from the names you know.</p></div></header><div className={s.brandGrid}>{brands.map(brand=><Link key={brand.id} href={`/?brand=${encodeURIComponent(brand.slug)}`} aria-label={`Shop ${brand.name}`}><span className={s.brandLogo}>{brand.image?<Image src={brand.image} alt={brand.name} width={120} height={60} unoptimized/>:<b>{brand.name}</b>}</span><small>{brand.name}</small></Link>)}</div></section>;}
+function BrandSection({brands}:{brands:CatalogBrand[]}){if(!brands.length)return null;return <section className={s.brands}><header><div><h2>Shop by brand</h2><p>Products from the names you know.</p></div></header><div className={s.brandGrid}>{brands.map(brand=><Link key={brand.id} href={`/?brand=${encodeURIComponent(brand.slug)}`} aria-label={`Shop ${brand.name}`}><span className={s.brandLogo}>{brand.image?<Image src={brand.image} alt={brand.name} width={120} height={60} unoptimized/>:<b aria-hidden="true">{brand.name.slice(0,1)}</b>}</span></Link>)}</div></section>;}
 function IconArt({icon}:{icon:string}){const isImage=icon.startsWith("http://")||icon.startsWith("https://")||icon.startsWith("/api/media/")||icon.startsWith("/uploads/")||icon.startsWith("/shop/")||icon.startsWith("/category/")||icon.startsWith("/product/");return isImage?<img src={icon} alt="" loading="lazy"/>:<>{icon}</>;}
 function CategorySection({value,variant}:{value:HomeCategories;variant:'top'|'popular'|'more'}){if(!value.enabled)return null;return <section className={variant==='top'?s.section:variant==='popular'?s.popular:s.more}><header><h2>{value.title}</h2><Link href={value.href}>{value.linkLabel}</Link></header><div className={variant==='top'?s.categories:undefined}>{value.items.map((item,i)=><Link key={i} href={'/category/'+item.categorySlug}><span style={variant==='top'?{background:['#fff2e8','#edf9ec','#eef3ff','#fff0f6'][i%4],color:['#d57c20','#098a42','#4f68d9','#b84482'][i%4]}:undefined}><IconArt icon={item.icon}/></span>{item.label}</Link>)}</div></section>;}
 type TopVendor={id:string;name:string;slug:string;logo:string|null;description:string;businessType:string;city:string;zone:string;rating:number;reviewCount:number;soldCount:number;productCount:number;topProduct:{id:string;name:string;slug:string;image:string|null}|null};
@@ -41,7 +41,7 @@ function FlashSection({value,products,card}:{value:HomeContent['flash'];products
  const percent=value.discountPercent??0;
  const deals=percent>0?products.map(p=>{const price=Math.max(0.01,Math.round(p.price*(100-percent))/100);return {...p,price,old:Math.max(p.old,p.price)};}):products;
  return <section className={s.flash}><header className={s.flashHeader}><div className={s.flashTitle}><span className={s.flashBolt} aria-hidden="true">⚡</span><div><h2>{title}</h2>{value.description&&<p>{value.description}</p>}</div></div><div className={s.flashActions}>{parts.length>0&&<div className={s.countdown} role="timer" aria-label="Time left at these prices"><small>ENDS IN:</small>{parts.map(([digits,unit],i)=><span key={unit}>{i>0&&<i aria-hidden="true">:</i>}<b>{digits}</b></span>)}</div>}<Link href={'/category/'+value.categorySlug}>{value.linkLabel}</Link></div></header><div className={s.products}>{deals.map(p=>card(p,'flash'))}</div></section>;}
-export function HomeSections({card}:{card:CardRenderer}){const data=useCatalog(),homepage=useHomepage();const content=homepage.document?.content;if(!content)return homepage.error?<ErrorState title={homepage.error} onRetry={homepage.reload}/>:<BrandLoader label="Loading homepage…"/>;
+export function HomeSections({card}:{card:CardRenderer}){const data=useCatalog(),homepage=useHomepage();const content=homepage.document?.content;if(!content)return homepage.error?<ErrorState title={homepage.error} onRetry={homepage.reload}/>:<HomeSkeleton/>;
  // The Best Sellers row is ranked automatically from real sales: delivered
  // quantity first, then rating and review count, so the strongest sellers lead.
  // It deliberately ignores the row's CMS category and ranks the whole catalogue.

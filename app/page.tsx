@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { useShop } from "./components/shop-store";
 import {useCatalog,type CatalogProduct} from "./components/catalog-context";
 import {useHomepage} from "./components/homepage-content";
-import { BrandLoader } from "./components/brand-loader";
+import { HomeSkeleton } from "./components/home-skeleton";
 import { ErrorState } from "./components/error-state";
 import { HeaderActions } from "./components/header-actions";
 import DeliveryLocation from "./components/delivery-location";
@@ -93,7 +93,7 @@ function Storefront({ initialQuery, initialBrand }: { initialQuery: string; init
     <header className={s.header}><Link className={s.logo} href="/" aria-label="Barwaqt home" onClick={()=>{setQuery("");setInput("");setBrand("");window.scrollTo({top:0,behavior:"auto"});}}><BrandLogo/></Link><DeliveryLocation/><HeaderSearch value={input} onValueChange={setInput} onSearch={search}/><HeaderActions count={count} onCart={() => openPanel("cart")}/></header>
     <CategoryNavigation/>
     <main id="main" className={s.main}>
-{query||brand?<section className={s.section} id="products"><div className={s.sectionHeading}><h1>{query?<>Results for “{query}”</>:<>{brandName} products</>} <small>({shown.length})</small></h1><button type="button" onClick={returnHome}>← Back to homepage</button></div>{shown.length?<div className={s.results}>{shown.map(p=>card(p))}</div>:<div className={s.empty}><h2>No products found</h2><p>Try another product, brand or category.</p></div>}</section>:<>{homeLoading?<BrandLoader label="Loading your storefront…"/>:blockingError?<ErrorState message={blockingError} onRetry={()=>{data.reload();homepage.reload();}}/>:<HomeSections card={card}/>}</>}
+{query||brand?<section className={s.section} id="products"><div className={s.sectionHeading}><h1>{query?<>Results for “{query}”</>:<>{brandName} products</>} <small>({shown.length})</small></h1><button type="button" onClick={returnHome}>← Back to homepage</button></div>{shown.length?<div className={s.results}>{shown.map(p=>card(p))}</div>:<div className={s.empty}><h2>No products found</h2><p>Try another product, brand or category.</p></div>}</section>:<>{homeLoading?<HomeSkeleton/>:blockingError?<ErrorState message={blockingError} onRetry={()=>{data.reload();homepage.reload();}}/>:<HomeSections card={card}/>}</>}
     </main><SiteFooter/>
     <div className={s.notice} role="status">{notice && <><span>{notice}</span><button onClick={() => setNotice("")} aria-label="Dismiss notification">×</button></>}</div>
     <dialog ref={dialog} className={s.dialog} onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}><div className={s.dialogHeading}><h2>{panel === "cart" ? `Your cart (${count})` : panel === "wishlist" ? "Your wishlist" : "Product details"}</h2><button onClick={() => dialog.current?.close()} aria-label="Close dialog">×</button></div>
