@@ -1,12 +1,13 @@
 .home{max-width:1440px;width:calc(100% - 32px);margin:auto;padding:22px 0;color:#141d23}
 .srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-/* Shared shimmer for every block. */
+/* Shared blur for every block: the light band moves up and down. */
 .line,.heroMain,.heroSide,.tile,.dot,.card,.art,.cta,.vendor,.vendorMedia,.brand{
- background:linear-gradient(100deg,#eceff3 20%,#f6f8fa 45%,#eceff3 70%);
- background-size:250% 100%;
- animation:shimmer 1.6s linear infinite;
+ background:linear-gradient(180deg,#eceff3 25%,#f7f9fb 50%,#eceff3 75%);
+ background-size:100% 250%;
+ background-position:0 50%;
+ animation:blurPulse 1.9s ease-in-out infinite alternate;
 }
-@keyframes shimmer{to{background-position:-250% 0}}
+@keyframes blurPulse{from{background-position:0 0}to{background-position:0 100%}}
 .line{display:block;border-radius:6px;height:10px}
 .hero{display:grid;grid-template-columns:2.05fr 1fr;gap:20px;height:448px}
 .heroMain{border-radius:17px}
