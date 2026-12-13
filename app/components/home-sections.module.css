@@ -8,7 +8,7 @@
 .brandLogo{display:flex;align-items:center;justify-content:center;height:46px;width:100%}
 .brandLogo img{max-height:46px;width:auto;max-width:100%;object-fit:contain}
 .brandLogo b{font-size:15px;letter-spacing:-.2px;color:#141d23}
-.brandGrid small{font-size:11px;color:#64748b}
+.brandGrid small{font-size:13px;font-weight:600;line-height:1.3;color:#141d23;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* Match the logo/cart header gutters on smaller screens. */
 @media(max-width:760px){.home,.footer{width:calc(100% - 24px)}.brandGrid{grid-template-columns:repeat(3,1fr)}}
