@@ -1,7 +1,5 @@
 import { NextResponse } from 'next/server';
 
-export const dynamic = 'force-dynamic';
-
 // Served from the site root so its scope covers the customer app. Config comes
 // from the backend API at runtime, so this app keeps no Firebase keys in env.
 export async function GET() {
