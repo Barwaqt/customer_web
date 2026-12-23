@@ -33,17 +33,29 @@ export async function loadPushConfig(): Promise<PushConfig | null> {
     const response = await fetch('/api/commerce/notifications/config', {
       cache: 'no-store',
     });
-    if (!response.ok) return null;
+    if (!response.ok) {
+      console.warn('[push] config request failed with HTTP', response.status);
+      return null;
+    }
     const payload = await response.json();
     const config = payload?.data as PushConfig | null | undefined;
-    if (
-      !config ||
-      !config.apiKey ||
-      !config.projectId ||
-      !config.messagingSenderId ||
-      !config.appId ||
-      !config.vapidKey
-    ) {
+    if (!config) {
+      console.warn(
+        '[push] the API returned an empty web config. Set FIREBASE_WEB_API_KEY, FIREBASE_WEB_MESSAGING_SENDER_ID, FIREBASE_WEB_APP_ID and FIREBASE_WEB_VAPID_KEY in server/.env, then restart the API.',
+      );
+      return null;
+    }
+    const missing = (
+      [
+        'apiKey',
+        'projectId',
+        'messagingSenderId',
+        'appId',
+        'vapidKey',
+      ] as const
+    ).filter((key) => !config[key]);
+    if (missing.length) {
+      console.warn('[push] web config is missing:', missing.join(', '));
       return null;
     }
     cachedConfig = config;
@@ -75,16 +87,37 @@ async function saveToken(token: string) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ token, platform: 'WEB' }),
   });
-  if (!response.ok) throw new Error('Could not save this device for alerts.');
+  if (!response.ok) {
+    let reason = '';
+    try {
+      const body = await response.json();
+      reason = body?.error?.message || '';
+    } catch {
+      reason = '';
+    }
+    console.warn('[push] saving the token failed:', response.status, reason);
+    throw new Error(
+      reason || `Could not save this device for alerts (HTTP ${response.status}).`,
+    );
+  }
+  console.info('[push] token saved for this browser');
 }
 
 // Registers the device with FCM and the API. Call from a user gesture the
 // first time; later calls are safe because permission is already granted.
 export async function enablePush() {
-  if (!canEnablePush()) return false;
+  if (!canEnablePush()) {
+    console.warn(
+      '[push] this browser cannot show notifications: it needs https, a service worker and the Notification API. On iPhone, add the site to the home screen first.',
+    );
+    return false;
+  }
   const config = await loadPushConfig();
   if (!config) return false;
-  if (Notification.permission === 'denied') return false;
+  if (Notification.permission === 'denied') {
+    console.warn('[push] notifications are blocked for this site');
+    return false;
+  }
   if (Notification.permission !== 'granted') {
     const permission = await Notification.requestPermission();
     if (permission !== 'granted') return false;
@@ -92,12 +125,24 @@ export async function enablePush() {
   const registration = await navigator.serviceWorker.register(
     '/firebase-messaging-sw.js',
   );
+  await navigator.serviceWorker.ready;
   const { getToken } = await import('firebase/messaging');
-  const token = await getToken(await messaging(config), {
-    vapidKey: config.vapidKey,
-    serviceWorkerRegistration: registration,
-  });
-  if (!token) return false;
+  let token: string;
+  try {
+    token = await getToken(await messaging(config), {
+      vapidKey: config.vapidKey,
+      serviceWorkerRegistration: registration,
+    });
+  } catch (error) {
+    console.warn('[push] FCM did not give a token:', (error as Error).message);
+    throw new Error(
+      'The browser could not register for alerts. Check that notifications are allowed and try again.',
+    );
+  }
+  if (!token) {
+    console.warn('[push] FCM returned an empty token');
+    return false;
+  }
   await saveToken(token);
   return true;
 }

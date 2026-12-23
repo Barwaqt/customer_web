@@ -1,5 +1,10 @@
 import { NextResponse } from 'next/server';
 
+// The file must be built on every request: it reads the API URL and the
+// Firebase config at runtime. Without this Next serves a build-time copy, which
+// bakes an empty config and stops the browser from getting an FCM token.
+export const dynamic = 'force-dynamic';
+
 // Served from the site root so its scope covers the customer app. Config comes
 // from the backend API at runtime, so this app keeps no Firebase keys in env.
 export async function GET() {
